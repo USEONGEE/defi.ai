@@ -1,4 +1,4 @@
-# HypurrQuant — AI-Native DeFi Operating System
+# defi.ai — AI-Native DeFi Operating System
 
 > **"The AI doesn't hold your keys. It holds your intent."**
 
@@ -25,7 +25,7 @@ We built a system inspired by how modern AI coding tools work (Claude Code, Curs
 
 ```
 Claude Code:    OS Runtime    +  LLM API  +  MCP Tools
-HypurrQuant:    Browser JS    +  LLM API  +  Server API (MCP)
+defi.ai:        Browser JS    +  LLM API  +  Server API (MCP)
 ```
 
 One shift in runtime changes everything. In an OS runtime, the AI *could* access your private key — security depends on permission design. In a browser runtime, the AI *structurally cannot* — wallet signing is enforced by the browser itself. **We didn't design security. The browser runtime enforces it.**
@@ -151,7 +151,7 @@ sequenceDiagram
 | TX Calldata | ✅ receives | ❌ | ✅ builds |
 | TX Signature | ✅ signs | ❌ | ❌ |
 
-> **With NEAR AI TEE**: ⚠️ → ✅ protected. Even the AI provider cannot read user prompts or tool results. The last trust surface is eliminated.
+> **With NEAR AI TEE (our setup)**: ⚠️ → ✅ protected. Even the AI provider cannot read user prompts or tool results. The last trust surface is eliminated.
 
 ---
 
@@ -434,15 +434,15 @@ The remaining trust surface is the **LLM provider**. The AI sees:
 - Portfolio composition (via tool results)
 - Trading intent (via composed pipelines)
 
-**With NEAR AI's TEE-protected inference**, this data is cryptographically isolated:
+**We use NEAR AI Cloud for LLM inference**, which runs inside TEE (Trusted Execution Environment) powered by Intel TDX. This cryptographically isolates all AI processing:
 
 ```
-BEFORE (trust-based):
+WITHOUT TEE:
   User prompt → LLM API (provider can read) → Response
 
-AFTER (TEE-verified):
+WITH NEAR AI (our setup):
   User prompt → TEE Enclave (cryptographically sealed) → Response
-  Provider cannot access prompts, tool results, or strategies
+  NEAR AI cannot access prompts, tool results, or strategies
   Attestation proves exact model version processed the data
 ```
 
@@ -453,15 +453,10 @@ AFTER (TEE-verified):
 3. **Zero-Knowledge Strategy**: The server doesn't know user identity, the AI provider doesn't know user intent — true privacy by architecture + cryptography
 
 ```
-CURRENT trust surface:
-  ✅ Keys safe (browser)
-  ✅ Server blind (stateless)
-  ⚠️  LLM provider sees prompts + tool results
-
-WITH TEE:
-  ✅ Keys safe (browser)
-  ✅ Server blind (stateless)
-  ✅ LLM inference in TEE (provider cannot read prompts)
+Our full privacy stack (live today):
+  ✅ Keys safe (browser wallet)
+  ✅ Server blind (stateless function)
+  ✅ LLM inference in NEAR AI TEE (provider cannot read prompts)
   ✅ Attestation proves model integrity
 ```
 
@@ -517,7 +512,7 @@ WITH TEE:
 | Web3 | Viem, Privy (auth), ZeroDev (Account Abstraction) |
 | Charts | TradingView Lightweight Charts |
 | Backend | NestJS 11, MongoDB, Redis |
-| AI | OpenAI-compatible SDK (NEAR AI), MCP |
+| AI | NEAR AI Cloud (TEE-protected inference), MCP |
 | Shared | `@hq/core` — React-free TypeScript (viem, zod) |
 | Monorepo | pnpm workspace |
 
@@ -531,8 +526,7 @@ WITH TEE:
 
 ## Links
 
-- **Live App**: [app.hypurrquant.com](https://app.hypurrquant.com)
-- **Landing**: [hypurrquant.com](https://hypurrquant.com)
+- **Live Demo**: [test.hypurrquant.com](https://test.hypurrquant.com)
 
 ---
 
